@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mini C Compiler Visualizer — Interactive Flex + Bison compiler with token analysis, AST, symbol table, and Three-Address Code generation">
+    <title>Mini C Compiler — Interactive Visualizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header id="main-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect x="2" y="2" width="28" height="28" rx="6" stroke="url(#logo-grad)" stroke-width="2.5"/>
+                        <text x="16" y="21" text-anchor="middle" fill="url(#logo-grad)" font-family="JetBrains Mono" font-size="14" font-weight="700">C</text>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#10b981"/>
+                                <stop offset="1" stop-color="#0ea5e9"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Mini C Compiler</h1>
+                    <p class="subtitle">Flex + Bison | ATCD Project</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-compile" class="btn-primary" onclick="compile()">
+                    <span class="btn-icon">▶</span> Compile
+                </button>
+                <div class="sample-dropdown">
+                    <button class="btn-secondary" onclick="toggleSamples()">
+                        <span class="btn-icon">📁</span> Samples
+                    </button>
+                    <div id="sample-menu" class="dropdown-menu">
+                        <button onclick="loadSample('basic')">Basic Variables & Arithmetic</button>
+                        <button onclick="loadSample('control')">Control Flow (if/while/for)</button>
+                        <button onclick="loadSample('functions')">Functions & Recursion</button>
+                        <button onclick="loadSample('arrays')">Arrays & Pointers</button>
+                        <button onclick="loadSample('switch')">Switch-Case & Break</button>
+                        <button onclick="loadSample('struct')">Structs</button>
+                        <button onclick="loadSample('errors')">Error Demo</button>
+                        <button onclick="loadSample('full')">Full Program</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="editor-panel" id="editor-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="file-name">source.c</span>
+                </div>
+                <div class="editor-actions">
+                    <button class="icon-btn" onclick="clearEditor()" title="Clear">✕</button>
+                </div>
+            </div>
+            <div class="editor-body">
+                <div class="line-numbers" id="line-numbers"></div>
+                <textarea id="code-editor" spellcheck="false" placeholder="// Write your Mini-C code here..."></textarea>
+            </div>
+        </div>
+
+        <div class="output-panel" id="output-panel">
+            <div class="tab-bar">
+                <button class="tab active" data-tab="tokens" onclick="switchTab('tokens')">
+                    <span class="tab-icon">🔤</span> Tokens
+                    <span class="tab-badge" id="token-count"></span>
+                </button>
+                <button class="tab" data-tab="ast" onclick="switchTab('ast')">
+                    <span class="tab-icon">🌳</span> AST
+                </button>
+                <button class="tab" data-tab="symtab" onclick="switchTab('symtab')">
+                    <span class="tab-icon">📋</span> Symbol Table
+                    <span class="tab-badge" id="symbol-count"></span>
+                </button>
+                <button class="tab" data-tab="tac" onclick="switchTab('tac')">
+                    <span class="tab-icon">⚡</span> TAC
+                    <span class="tab-badge" id="tac-count"></span>
+                </button>
+            </div>
+
+            <div class="tab-content active" id="tab-tokens">
+                <div class="output-placeholder" id="tokens-placeholder">
+                    <div class="placeholder-icon">🔤</div>
+                    <p>Click <strong>Compile</strong> to see tokens</p>
+                    <p class="placeholder-sub">Lexical analysis will tokenize your code</p>
+                </div>
+                <div class="output-content" id="tokens-output"></div>
+            </div>
+
+            <div class="tab-content" id="tab-ast">
+                <div class="output-placeholder" id="ast-placeholder">
+                    <div class="placeholder-icon">🌳</div>
+                    <p>Click <strong>Compile</strong> to see the AST</p>
+                    <p class="placeholder-sub">Syntax analysis builds the Abstract Syntax Tree</p>
+                </div>
+                <div class="output-content" id="ast-output"></div>
+            </div>
+
+            <div class="tab-content" id="tab-symtab">
+                <div class="output-placeholder" id="symtab-placeholder">
+                    <div class="placeholder-icon">📋</div>
+                    <p>Click <strong>Compile</strong> to see symbols</p>
+                    <p class="placeholder-sub">Semantic analysis populates the symbol table</p>
+                </div>
+                <div class="output-content" id="symtab-output"></div>
+            </div>
+
+            <div class="tab-content" id="tab-tac">
+                <div class="output-placeholder" id="tac-placeholder">
+                    <div class="placeholder-icon">⚡</div>
+                    <p>Click <strong>Compile</strong> to see TAC</p>
+                    <p class="placeholder-sub">Code generation produces Three-Address Code</p>
+                </div>
+                <div class="output-content" id="tac-output"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="status-bar" id="status-bar">
+        <div class="status-left">
+            <span class="status-indicator" id="status-indicator">●</span>
+            <span id="status-text">Ready</span>
+        </div>
+        <div class="status-right">
+            <span id="status-phase"></span>
+            <span id="status-errors"></span>
+        </div>
+    </div>
+
+    <div class="compiler-pipeline" id="pipeline">
+        <div class="pipeline-step" id="step-lex">
+            <div class="step-number">1</div>
+            <div class="step-label">Lexer</div>
+            <div class="step-sub">Flex</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step" id="step-parse">
+            <div class="step-number">2</div>
+            <div class="step-label">Parser</div>
+            <div class="step-sub">Bison</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step" id="step-sem">
+            <div class="step-number">3</div>
+            <div class="step-label">Semantic</div>
+            <div class="step-sub">Analysis</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step" id="step-codegen">
+            <div class="step-number">4</div>
+            <div class="step-label">Code Gen</div>
+            <div class="step-sub">TAC</div>
+        </div>
+    </div>
+
+    <script src="script.js?v=4"></script>
+</body>
+</html>
